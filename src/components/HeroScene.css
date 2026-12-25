@@ -61,12 +61,6 @@
   }
 }
 
-.hero-pointer-glow {
-  position: absolute;
-  inset: 0;
-  transition: background 120ms linear;
-}
-
 .hero-vignette {
   position: absolute;
   inset: 0;
@@ -147,8 +141,7 @@
   align-items: center;
   gap: 0.45rem;
   border: 1px solid rgba(185, 218, 255, 0.24);
-  background: rgba(13, 25, 45, 0.52);
-  backdrop-filter: blur(10px);
+  background: rgba(13, 25, 45, 0.78);
   color: rgba(255, 255, 255, 0.92);
   padding: 0.86rem 1.45rem;
   border-radius: 999px;

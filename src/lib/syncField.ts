@@ -11,7 +11,7 @@ uniform float uTime, uSync, uScroll, uAspect, uPart, uBump, uWalls, uHorizon;
 uniform vec2 uGrid, uPointer;
 out vec3 vColor;
 out float vFade;
-const float GAP=.2;
+const float GAP=.225;
 float hash(float n){return fract(sin(n*127.1)*43758.5453);}
 vec3 BLUE=vec3(.157,.455,.784),SKY=vec3(.267,.608,1.),ICE=vec3(.725,.855,1.),TEAL=vec3(.208,.831,.706),GOLD=vec3(.953,.769,.42),DEEP=vec3(.055,.118,.212);
 vec2 place(float c,float r){return vec2((c-(uGrid.x-1.)*.5)*GAP,-r*GAP);}
@@ -36,6 +36,8 @@ void main(){
   if(uPart<.5){
     float c=mod(id,uGrid.x),r=floor(id/uGrid.x);
     vec2 p=place(c,r);
+    // Bars beside the picture are skipped before any other work.
+    if(abs(p.x)*1.5/uAspect>(2.9-p.y)*1.12+.4){gl_Position=vec4(2.,2.,2.,1.);return;}
     float h=max(.03,tall(p,id));
     size=vec3(GAP*.62,h,GAP*.62);
     at=vec3(p.x,h*.5,p.y);
@@ -100,12 +102,13 @@ export function createSyncField(gl: WebGL2RenderingContext, small: boolean, inpu
   const program = buildProgram(gl, VERTEX, FRAGMENT);
   if (!program) return null;
   gl.useProgram(program);
-  bindCube(gl);
+  // Bars are only ever seen from the front and above.
+  const indices = bindCube(gl, ['+y', '+z', '+x', '-x']);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  const columns = small ? 44 : 104;
-  const rows = small ? 54 : 60;
-  const payments = small ? 50 : 150;
+  const columns = small ? 38 : 92;
+  const rows = small ? 44 : 52;
+  const payments = small ? 45 : 130;
   const at = (name: string) => gl.getUniformLocation(program, name);
   const u = { time: at('uTime'), sync: at('uSync'), scroll: at('uScroll'), aspect: at('uAspect'), part: at('uPart'), bump: at('uBump'), walls: at('uWalls'), horizon: at('uHorizon'), grid: at('uGrid'), pointer: at('uPointer') };
   let aspect = 1;
@@ -139,9 +142,9 @@ export function createSyncField(gl: WebGL2RenderingContext, small: boolean, inpu
       gl.uniform1f(u.walls, small ? 0.35 : 1);
       gl.uniform1f(u.horizon, small ? 0.02 : -0.2);
       gl.uniform1f(u.part, 0);
-      gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, columns * Math.round(rows * share));
+      gl.drawElementsInstanced(gl.TRIANGLES, indices, gl.UNSIGNED_BYTE, 0, columns * Math.round(rows * share));
       gl.uniform1f(u.part, 1);
-      gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, Math.round(payments * share));
+      gl.drawElementsInstanced(gl.TRIANGLES, indices, gl.UNSIGNED_BYTE, 0, Math.round(payments * share));
     },
   };
 }

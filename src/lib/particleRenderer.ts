@@ -66,7 +66,7 @@ export function createParticleRenderer(gl: WebGL2RenderingContext, count: number
   const program = buildProgram(gl, VERTEX, FRAGMENT);
   if (!program) return null;
   gl.useProgram(program);
-  bindCube(gl);
+  const indices = bindCube(gl);
 
   const upload = (data: Float32Array) => {
     const buffer = gl.createBuffer();
@@ -125,7 +125,7 @@ export function createParticleRenderer(gl: WebGL2RenderingContext, count: number
       gl.uniform2f(u.turn, frame.turnX, frame.turnY);
       gl.uniform2f(u.offset, frame.offsetX, frame.offsetY);
       gl.uniform1f(u.zoom, frame.zoom);
-      gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, shown);
+      gl.drawElementsInstanced(gl.TRIANGLES, indices, gl.UNSIGNED_BYTE, 0, shown);
     },
   };
 }

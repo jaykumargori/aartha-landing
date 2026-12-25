@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform, useSpring } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, useMotionValue, useReducedMotion, useScroll, useTransform, useSpring } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -26,8 +26,11 @@ interface HeroSceneProps {
 export const HeroScene: React.FC<HeroSceneProps> = ({ onWatchMotion }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const reduced = Boolean(useReducedMotion());
-  const [pointer, setPointer] = useState({ x: 0, y: 0 });
-  const [glowPos, setGlowPos] = useState({ x: 50, y: 38 });
+  // Mouse position, kept outside React state so moving the mouse re-renders nothing.
+  const pointerX = useMotionValue(0);
+  const easedX = useSpring(pointerX, { stiffness: 90, damping: 22 });
+  const stageX = useTransform(easedX, (x) => x * -6);
+  const stageTilt = useTransform(easedX, (x) => x * 0.25);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -63,15 +66,11 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onWatchMotion }) => {
 
   const handlePointerMove = (e: React.MouseEvent<HTMLElement>) => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
-    setPointer({ x: (nx - 0.5) * 2, y: (ny - 0.5) * 2 });
-    setGlowPos({ x: nx * 100, y: ny * 100 });
+    pointerX.set((e.clientX / window.innerWidth - 0.5) * 2);
   };
 
   const handlePointerLeave = () => {
-    setPointer({ x: 0, y: 0 });
+    pointerX.set(0);
   };
 
   return (
@@ -98,12 +97,6 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onWatchMotion }) => {
         <div className="hero-field-frame">
           <SyncField progress={scrollYProgress} still={reduced} />
         </div>
-        <div
-          className="hero-pointer-glow"
-          style={{
-            background: `radial-gradient(640px circle at ${glowPos.x}% ${glowPos.y}%, rgba(68, 155, 255, 0.16), transparent 62%)`,
-          }}
-        />
         <div className="hero-vignette" />
       </div>
 
@@ -152,10 +145,8 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onWatchMotion }) => {
                 rotateX: stageRotateX,
                 rotateY: stageRotateY,
                 y: stageY,
-                x: pointer.x * -6,
-              }}
-              animate={{
-                rotateZ: pointer.x * 0.25,
+                x: stageX,
+                rotateZ: stageTilt,
               }}
               transition={{ type: 'spring', stiffness: 120, damping: 24 }}
               initial={{ opacity: 0, y: 42, scale: 0.92 }}
@@ -169,7 +160,6 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onWatchMotion }) => {
                   x: leftCardX,
                   y: leftCardY,
                   opacity: floatOpacity,
-                  transform: `translateZ(52px) translate3d(${pointer.x * 12}px, ${pointer.y * 8}px, 0)`,
                 }}
                 aria-hidden="true"
               >
@@ -190,7 +180,6 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onWatchMotion }) => {
                   x: rightCardX,
                   y: rightCardY,
                   opacity: floatOpacity,
-                  transform: `translateZ(64px) translate3d(${pointer.x * -14}px, ${pointer.y * 10}px, 0)`,
                 }}
                 aria-hidden="true"
               >
@@ -210,7 +199,6 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onWatchMotion }) => {
                 style={{
                   x: bottomLeftX,
                   opacity: floatOpacity,
-                  transform: `translateZ(42px) translate3d(${pointer.x * 10}px, ${pointer.y * -8}px, 0)`,
                 }}
                 aria-hidden="true"
               >
@@ -232,7 +220,6 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onWatchMotion }) => {
                 style={{
                   x: bottomRightX,
                   opacity: floatOpacity,
-                  transform: `translateZ(48px) translate3d(${pointer.x * -10}px, ${pointer.y * -7}px, 0)`,
                 }}
                 aria-hidden="true"
               >

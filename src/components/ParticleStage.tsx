@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import type { MotionValue } from 'framer-motion';
-import { mountScene } from '../lib/gl';
-import { createParticleRenderer } from '../lib/particleRenderer';
+import { whenNear } from '../lib/whenNear';
 
 interface ParticleStageProps {
   /** Scroll position in shapes: 0 is the first shape, 1 the second, and so on. */
@@ -15,10 +14,13 @@ export const ParticleStage: React.FC<ParticleStageProps> = ({ position, still = 
 
   useEffect(() => {
     if (!hostRef.current) return;
-    return mountScene(
-      hostRef.current,
+    // The shapes are only prepared once the visitor scrolls close to them.
+    return whenNear(hostRef.current, async (host) => {
+      const [{ mountScene }, { createParticleRenderer }] = await Promise.all([import('../lib/gl'), import('../lib/particleRenderer')]);
+      return () => mountScene(
+      host,
       (gl, small) => {
-        const renderer = createParticleRenderer(gl, small ? 3600 : 9000);
+        const renderer = createParticleRenderer(gl, small ? 3000 : 7000);
         if (!renderer) return null;
         let shown = position.get();
         let turnX = 0;
@@ -50,6 +52,7 @@ export const ParticleStage: React.FC<ParticleStageProps> = ({ position, still = 
       },
       still,
     );
+    });
   }, [position, still]);
 
   return <div ref={hostRef} className="pj-canvas" aria-hidden="true" />;
