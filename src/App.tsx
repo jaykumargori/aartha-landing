@@ -28,6 +28,12 @@ export const App: React.FC = () => {
     return () => window.clearTimeout(start);
   }, []);
 
+  // Links straight to a section wait until that section exists.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (ready && SECTIONS.includes(id) && id !== 'hero') document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }, [ready]);
+
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
