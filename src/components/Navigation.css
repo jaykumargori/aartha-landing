@@ -36,9 +36,8 @@
 }
 
 .nav-root.is-scrolled.theme-dark .nav-inner {
-  background: rgba(8, 15, 28, 0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  /* No blur here: blurring a moving scene costs a full redraw every frame. */
+  background: rgba(8, 15, 28, 0.92);
   border-color: rgba(185, 218, 255, 0.14);
   box-shadow: 0 12px 36px -12px rgba(4, 9, 18, 0.55);
 }
@@ -179,6 +178,7 @@
 }
 
 .nav-drawer {
+  animation: nav-drawer-in 260ms var(--ease-out-expo);
   position: fixed;
   inset: 0;
   z-index: 99;
@@ -239,5 +239,12 @@
   }
   .nav-cta {
     display: none;
+  }
+}
+
+@keyframes nav-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
   }
 }

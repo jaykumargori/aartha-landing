@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Laptop, Building2, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, Factory, Building2, ShieldCheck, Store } from 'lucide-react';
 import { EDITIONS } from '../data/businessData';
+import type { ProductId } from '../data/products';
 import aarthaMarkSvg from '../assets/aartha-mark.svg';
 import './EditionSelector.css';
 
-export const EditionSelector: React.FC = () => {
-  const [selectedId, setSelectedId] = useState<'desktop' | 'multi-business'>('desktop');
+const ICONS = { suite: <Store size={15} />, mill: <Factory size={15} />, realty: <Building2 size={15} /> };
+
+export const EditionSelector: React.FC<{ onGet: (product: ProductId) => void }> = ({ onGet }) => {
+  const [selectedId, setSelectedId] = useState<ProductId>('suite');
   const active = EDITIONS.find((e) => e.id === selectedId) ?? EDITIONS[0];
 
   return (
@@ -18,7 +21,7 @@ export const EditionSelector: React.FC = () => {
               Built for how you operate.
             </h2>
             <p className="lead ed-subtitle">
-              Choose the workspace structure that fits your business today.
+              Three editions, one familiar way of working.
             </p>
           </div>
 
@@ -60,7 +63,7 @@ export const EditionSelector: React.FC = () => {
           >
             <div className="ed-panel-left">
               <div className="ed-env-tag">
-                {active.id === 'desktop' ? <Laptop size={15} /> : <Building2 size={15} />}
+                {ICONS[active.id]}
                 <span>{active.availability}</span>
               </div>
               <h3 className="ed-panel-title">{active.name}</h3>
@@ -75,6 +78,10 @@ export const EditionSelector: React.FC = () => {
                   </li>
                 ))}
               </ul>
+              <button type="button" className="ed-get" onClick={() => onGet(active.id)}>
+                <span>Ask about {active.name}</span>
+                <ArrowRight size={16} strokeWidth={2.2} />
+              </button>
             </div>
 
             <div className="ed-panel-right">
@@ -98,7 +105,7 @@ export const EditionSelector: React.FC = () => {
                 </div>
 
                 <div className="ed-note">
-                  Edition details and installer availability depend on your AARTHA release channel.
+                  Works without internet on your own computer. Your company data stays with you.
                 </div>
               </div>
             </div>

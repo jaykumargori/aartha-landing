@@ -1,0 +1,495 @@
+.jn-track {
+  position: relative;
+  z-index: 4;
+  height: 500vh;
+  background: var(--abyss-navy);
+  color: var(--white);
+}
+
+.jn-anchor {
+  position: absolute;
+  top: 26%;
+  bottom: 0;
+  width: 1px;
+  pointer-events: none;
+}
+
+.jn-sticky {
+  --unit: 21vh;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(ellipse 58% 64% at 70% 50%, rgba(40, 116, 200, 0.26), transparent 72%), var(--abyss-navy);
+}
+
+.jn-canvas,
+.jn-canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* No 3D graphics on this device: show the mark instead. */
+.jn-canvas.is-flat {
+  background: url('../assets/aartha-mark.svg') no-repeat 78% 50% / min(24rem, 30vw);
+}
+
+.jn-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(8, 15, 28, 0.86) 0%, rgba(8, 15, 28, 0.4) 38%, transparent 52%);
+}
+
+/* The dashboard sits exactly inside the cube frame (3.2 x 2.06 units). */
+.jn-screen {
+  position: absolute;
+  left: 70%;
+  top: 50%;
+  width: calc(var(--unit) * 3.12);
+  height: calc(var(--unit) * 1.98);
+  font-size: calc(var(--unit) * 3.12 / 52);
+  translate: -50% -50%;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.97);
+  transition: opacity 260ms ease, transform 420ms var(--ease-out-expo), visibility 0s 260ms;
+}
+.jn-screen.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 420ms ease, transform 620ms var(--ease-out-expo);
+}
+
+.jn-content {
+  position: relative;
+  height: 100%;
+}
+
+.jn-panel {
+  position: absolute;
+  top: 50%;
+  left: var(--gutter);
+  width: min(33rem, 41%);
+  translate: 0 -50%;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(28px);
+  transition: opacity 260ms ease, transform 460ms var(--ease-out-expo), visibility 0s 260ms;
+}
+.jn-panel.is-past {
+  transform: translateY(-28px);
+}
+.jn-panel.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 460ms ease 80ms, transform 640ms var(--ease-out-expo) 80ms;
+}
+
+.jn-headline,
+.jn-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.038em;
+  text-wrap: balance;
+}
+.jn-headline {
+  font-size: clamp(2.7rem, 5.4vw, 5.2rem);
+  line-height: 1;
+  white-space: nowrap;
+}
+.jn-title {
+  font-size: clamp(2.1rem, 3.9vw, 3.6rem);
+  line-height: 1.04;
+}
+
+.jn-audience {
+  margin-bottom: 0.8rem;
+  color: var(--arctic-blue);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.jn-name {
+  margin-top: 0.9rem;
+  color: var(--luminous-teal);
+  font-weight: 600;
+}
+
+.jn-story {
+  margin-top: 1.1rem;
+  color: rgba(220, 235, 250, 0.84);
+}
+.jn-name + .jn-story {
+  margin-top: 0.5rem;
+}
+
+.jn-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1.1rem;
+  margin-top: 1.3rem;
+  list-style: none;
+}
+.jn-points li {
+  display: flex;
+  gap: 0.5rem;
+  color: rgba(236, 244, 253, 0.94);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.jn-points svg {
+  flex: none;
+  margin-top: 0.2rem;
+  color: var(--luminous-teal);
+}
+
+.jn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.7rem;
+}
+.jn-primary,
+.jn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.7rem 1.5rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--white);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--t-hover), border-color var(--t-hover);
+}
+.jn-primary {
+  background: var(--primary-blue);
+}
+.jn-primary:hover {
+  background: #1f63b0;
+}
+.jn-secondary {
+  border-color: rgba(185, 218, 255, 0.3);
+  background: rgba(13, 25, 45, 0.7);
+}
+.jn-secondary:hover {
+  border-color: rgba(185, 218, 255, 0.6);
+}
+
+.jn-rail {
+  position: absolute;
+  bottom: clamp(1.2rem, 4vh, 2.2rem);
+  left: 50%;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(185, 218, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(8, 15, 28, 0.88);
+  translate: -50% 0;
+}
+.jn-rail button {
+  min-height: 40px;
+  padding: 0 1.05rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: rgba(220, 235, 250, 0.82);
+  font-size: 0.86rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--t-hover), color var(--t-hover);
+}
+.jn-rail button:hover {
+  color: var(--white);
+}
+.jn-rail button.is-active {
+  background: var(--white);
+  color: var(--navy);
+}
+
+/* The dashboard picture */
+.ov {
+  display: grid;
+  grid-template-columns: 9.4em minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0.9em;
+  background: var(--background);
+  color: var(--text-primary);
+  line-height: 1.3;
+  text-align: left;
+}
+.ov-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  padding: 1.1em 0.7em;
+  background: var(--navy);
+  color: rgba(220, 235, 250, 0.82);
+}
+.ov-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-bottom: 0.8em;
+  padding-left: 0.3em;
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 1.05em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.ov-brand img {
+  width: 1.6em;
+}
+.ov-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.52em 0.6em;
+  border-radius: 0.6em;
+  font-weight: 500;
+}
+.ov-item svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+.ov-item.is-active {
+  background: var(--primary-blue);
+  color: var(--white);
+}
+.ov-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  min-width: 0;
+  padding: 1.3em 1.5em;
+}
+.ov-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ov-head b {
+  display: block;
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: 1.75em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.ov-kicker {
+  color: var(--primary-blue);
+  font: 600 0.82em var(--font-mono);
+  letter-spacing: 0.1em;
+}
+.ov-new {
+  padding: 0.55em 1.1em;
+  border-radius: 99em;
+  background: var(--primary-blue);
+  color: var(--white);
+  font-weight: 600;
+}
+.ov-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8em;
+}
+.ov-cards > div,
+.ov-table,
+.ov-chart {
+  border: 1px solid var(--border);
+  border-radius: 0.8em;
+  background: var(--white);
+}
+.ov-cards > div {
+  display: grid;
+  gap: 0.15em;
+  padding: 0.8em 0.95em;
+}
+.ov-cards span,
+.ov-chart > span {
+  color: #66758a;
+  font-size: 0.95em;
+}
+.ov-cards b {
+  color: var(--navy);
+  font: 600 1.4em var(--font-mono);
+  letter-spacing: -0.04em;
+}
+.ov-cards small {
+  font-size: 0.9em;
+  font-weight: 500;
+}
+.ov-table > div {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr) 7em 5.6em;
+  align-items: center;
+  padding: 0.6em 0.95em;
+}
+.ov-table > div + div {
+  border-top: 1px solid var(--border);
+}
+.ov-table b {
+  color: var(--navy);
+  font: 600 0.98em var(--font-mono);
+}
+.ov-table span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-table i {
+  justify-self: start;
+  padding: 0.2em 0.7em;
+  border-radius: 99em;
+  font-size: 0.92em;
+  font-style: normal;
+  font-weight: 600;
+}
+.ov-chart {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0.8em 0.95em 0;
+  overflow: hidden;
+}
+.ov-chart svg {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+.ov .tone-teal,
+.ov .pill-teal {
+  color: #127566;
+}
+.ov .tone-blue,
+.ov .pill-blue {
+  color: #2166b2;
+}
+.ov .pill-red {
+  background: var(--red-background);
+  color: #b03f3f;
+}
+.ov .pill-teal {
+  background: var(--teal-background);
+}
+.ov .pill-blue {
+  background: var(--soft-blue);
+}
+
+/* Less motion */
+.jn-still {
+  padding-block: clamp(6rem, 11vw, 9rem) 0;
+  background: var(--abyss-navy);
+  color: var(--white);
+}
+.jn-still:last-of-type {
+  padding-bottom: clamp(4rem, 8vw, 7rem);
+}
+.jn-still-hero {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 2rem;
+}
+.jn-still .jn-canvas {
+  position: relative;
+  height: 420px;
+}
+.jn-still-overview {
+  aspect-ratio: 3.12 / 1.98;
+  max-width: 820px;
+  margin: 0 auto 4rem;
+  font-size: min(15.8px, 1.72vw);
+}
+.jn-still-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.5rem;
+}
+.jn-still-grid .jn-title {
+  font-size: 1.7rem;
+}
+.jn-still-grid .jn-points {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 900px) {
+  .jn-track {
+    height: 460vh;
+  }
+  .jn-sticky {
+    background: radial-gradient(ellipse 90% 40% at 50% 32%, rgba(40, 116, 200, 0.3), transparent 74%), var(--abyss-navy);
+  }
+  .jn-canvas.is-flat {
+    background-position: 50% 18%;
+    background-size: 12rem;
+  }
+  .jn-shade {
+    background: linear-gradient(0deg, rgba(8, 15, 28, 0.96) 0%, rgba(8, 15, 28, 0.86) 42%, transparent 56%);
+  }
+  .jn-screen {
+    left: 50%;
+    top: 32%;
+  }
+  .jn-panel {
+    top: auto;
+    right: var(--gutter);
+    bottom: 6.4rem;
+    width: auto;
+    translate: none;
+  }
+  .jn-headline {
+    font-size: clamp(2.4rem, 11.6vw, 3.6rem);
+  }
+  .jn-title {
+    font-size: clamp(1.75rem, 7.6vw, 2.6rem);
+  }
+  .jn-audience {
+    margin-bottom: 0.45rem;
+    font-size: 0.875rem;
+  }
+  .jn-name {
+    margin-top: 0.45rem;
+    font-size: 0.92rem;
+  }
+  .jn-story {
+    font-size: 0.97rem;
+  }
+  .jn-points {
+    gap: 0.4rem 0.8rem;
+    margin-top: 0.85rem;
+  }
+  .jn-points li {
+    font-size: 0.84rem;
+  }
+  .jn-actions {
+    margin-top: 1rem;
+  }
+  .jn-still-hero,
+  .jn-still-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jn-still .jn-canvas {
+    height: 280px;
+  }
+}
+
+@media (max-height: 640px) {
+  .jn-points {
+    display: none;
+  }
+}

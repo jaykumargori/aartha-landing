@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 import aarthaMarkSvg from '../assets/aartha-mark.svg';
 import './Navigation.css';
 
@@ -13,10 +12,11 @@ interface NavigationProps {
 }
 
 const NAV_ITEMS = [
-  { id: 'transaction', label: 'Product' },
+  { id: 'products', label: 'Products' },
   { id: 'workspace', label: 'Features' },
+  { id: 'transaction', label: 'How it works' },
   { id: 'editions', label: 'Editions' },
-  { id: 'download', label: 'Download' },
+  { id: 'contact', label: 'Contact' },
 ];
 
 export const Navigation: React.FC<NavigationProps> = ({ activeSection, theme, onGetClick }) => {
@@ -69,13 +69,7 @@ export const Navigation: React.FC<NavigationProps> = ({ activeSection, theme, on
                   className={`nav-link ${active ? 'is-active' : ''}`}
                 >
                   {item.label}
-                  {active && (
-                    <motion.span
-                      layoutId="nav-active-dot"
-                      className="nav-active-indicator"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    />
-                  )}
+                  {active && <span className="nav-active-indicator" />}
                 </a>
               );
             })}
@@ -88,7 +82,7 @@ export const Navigation: React.FC<NavigationProps> = ({ activeSection, theme, on
               className="nav-cta"
               onClick={onGetClick}
             >
-              <span>Get AARTHA</span>
+              <span>Contact us</span>
               <ArrowUpRight size={15} strokeWidth={2.2} />
             </button>
 
@@ -106,15 +100,8 @@ export const Navigation: React.FC<NavigationProps> = ({ activeSection, theme, on
         </div>
       </header>
 
-      <AnimatePresence>
         {mobileOpen && (
-          <motion.div
-            className="nav-drawer"
-            initial={{ opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          >
+          <div className="nav-drawer">
             <div className="nav-drawer-links">
               {NAV_ITEMS.map((item) => (
                 <a
@@ -136,12 +123,11 @@ export const Navigation: React.FC<NavigationProps> = ({ activeSection, theme, on
                 onGetClick();
               }}
             >
-              <span>Get AARTHA</span>
+              <span>Contact us</span>
               <ArrowUpRight size={17} />
             </button>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </>
   );
 };

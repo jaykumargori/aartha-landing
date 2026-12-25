@@ -7,7 +7,7 @@ export default defineConfig({
     target: 'es2022',
     cssCodeSplit: true,
     sourcemap: false,
-    // Inline compact WebP/SVG assets so images render reliably behind any preview proxy
-    assetsInlineLimit: 100000,
+    // Photos load as their own files, so the page code stays small.
+    assetsInlineLimit: 4096,
   },
 });
