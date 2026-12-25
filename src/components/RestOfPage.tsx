@@ -5,6 +5,7 @@ import { BrandReveal } from './BrandReveal';
 import { EditionSelector } from './EditionSelector';
 import { FinancialClarity } from './FinancialClarity';
 import { ProductExplorer } from './ProductExplorer';
+import { Questions } from './Questions';
 import { TransactionStory } from './TransactionStory';
 
 interface RestOfPageProps {
@@ -16,7 +17,7 @@ interface RestOfPageProps {
 }
 
 /* Everything below the first scene. It loads on its own once the top is on screen.
-   Order: look inside, see it work, see the results, choose, get it. */
+   Order: look inside, see it work, see the results, choose, ask, get in touch. */
 const RestOfPage: React.FC<RestOfPageProps> = ({ product, onProduct, onGet, playTrigger, onReady }) => {
   useEffect(onReady, [onReady]);
   return (
@@ -25,6 +26,7 @@ const RestOfPage: React.FC<RestOfPageProps> = ({ product, onProduct, onGet, play
       <TransactionStory playTrigger={playTrigger} />
       <FinancialClarity />
       <EditionSelector onGet={onGet} />
+      <Questions />
       <BrandReveal />
     </MotionConfig>
   );

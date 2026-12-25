@@ -78,6 +78,7 @@ export const BrandReveal: React.FC = () => {
           <div className="br-footer-links">
             <a href="#products">Products</a>
             <a href="#editions">Editions</a>
+            <a href="#questions">Questions</a>
             <a href="#workspace">Features</a>
             <a href={CLOUD_URL}>Cloud sign-in</a>
           </div>
