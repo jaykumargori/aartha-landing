@@ -28,6 +28,39 @@
   opacity: 0.94;
 }
 
+/* The field is dark by itself, so it needs less shade than the photo. */
+.hero-bg-layer:has(.is-live) .hero-vignette {
+  background: linear-gradient(180deg, rgba(8, 15, 28, 0.35) 0%, transparent 30%, transparent 82%, #080F1C 100%);
+}
+
+/* The 3D field stays in view while the hero scrolls. It covers the studio
+   photo, which remains for devices without 3D graphics. */
+.hero-field-frame {
+  position: absolute;
+  inset: 0;
+}
+.hero-field {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+}
+.hero-field.is-live {
+  background: radial-gradient(ellipse 70% 46% at 50% 44%, rgba(40, 116, 200, 0.3), transparent 70%), var(--abyss-navy);
+  animation: hero-field-in 900ms var(--ease-out-expo);
+}
+.hero-field canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@keyframes hero-field-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .hero-pointer-glow {
   position: absolute;
   inset: 0;
@@ -429,8 +462,6 @@
   padding: 0.72rem 0.82rem;
   border-radius: 13px;
   background: rgba(13, 25, 45, 0.86);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(185, 218, 255, 0.22);
   box-shadow: 0 24px 54px -16px rgba(4, 9, 18, 0.75);
   text-align: left;

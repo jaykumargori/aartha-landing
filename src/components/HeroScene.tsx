@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform, useSpring } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
 } from 'lucide-react';
 import { MagneticButton } from './MagneticButton';
+import { SyncField } from './SyncField';
 import heroStudioWebp from '../assets/hero-studio.webp';
 import mobileHeroWebp from '../assets/mobile-hero.webp';
 import aarthaMarkSvg from '../assets/aartha-mark.svg';
@@ -24,6 +25,7 @@ interface HeroSceneProps {
 
 export const HeroScene: React.FC<HeroSceneProps> = ({ onWatchMotion }) => {
   const sectionRef = useRef<HTMLElement>(null);
+  const reduced = Boolean(useReducedMotion());
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const [glowPos, setGlowPos] = useState({ x: 50, y: 38 });
 
@@ -93,6 +95,9 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onWatchMotion }) => {
             fetchPriority="high"
           />
         </picture>
+        <div className="hero-field-frame">
+          <SyncField progress={scrollYProgress} still={reduced} />
+        </div>
         <div
           className="hero-pointer-glow"
           style={{
