@@ -1,18 +1,20 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Cloud, Download, X } from 'lucide-react';
-import { CLOUD_URL, DOWNLOADS, PRODUCTS, type ProductId } from '../data/products';
+import { Mail, Phone, X } from 'lucide-react';
+import { EMAIL, emailLink, PHONE, whatsappLink } from '../data/contact';
+import { CLOUD_URL, PRODUCTS, type ProductId } from '../data/products';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import './EditionSelector.css';
-import './GetModal.css';
+import './ContactModal.css';
 
-interface GetModalProps {
-  /** The product being downloaded, or null while closed. */
+interface ContactModalProps {
+  /** The product the visitor asks about, or null while closed. */
   product: ProductId | null;
   onProduct: (product: ProductId) => void;
   onClose: () => void;
 }
 
-export const GetModal: React.FC<GetModalProps> = ({ product, onProduct, onClose }) => {
+export const ContactModal: React.FC<ContactModalProps> = ({ product, onProduct, onClose }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -66,7 +68,7 @@ export const GetModal: React.FC<GetModalProps> = ({ product, onProduct, onClose 
           >
             <div className="modal-head">
               <h3 id="modal-title" className="modal-title">
-                Get {PRODUCTS.find((item) => item.id === product)?.name}
+                Talk to us about {PRODUCTS.find((item) => item.id === product)?.short}
               </h3>
               <button type="button" className="modal-close" aria-label="Close" onClick={onClose}>
                 <X size={18} />
@@ -81,26 +83,31 @@ export const GetModal: React.FC<GetModalProps> = ({ product, onProduct, onClose 
               ))}
             </div>
             <div className="get-list">
-              {DOWNLOADS[product].map((item) => (
-                <a key={item.href} className="get-link" href={item.href}>
-                  <span>
-                    <b>Download for {item.label}</b>
-                    <small>{item.detail}</small>
-                  </span>
-                  <Download size={18} aria-hidden="true" />
-                </a>
-              ))}
-              {product === 'suite' && (
-                <a className="get-link" href={CLOUD_URL}>
-                  <span>
-                    <b>Open AARTHA Cloud</b>
-                    <small>In your browser, on a computer or phone</small>
-                  </span>
-                  <Cloud size={18} aria-hidden="true" />
-                </a>
-              )}
+              <a className="get-link is-whatsapp" href={whatsappLink(product)} target="_blank" rel="noopener noreferrer">
+                <WhatsAppIcon size={24} />
+                <span>
+                  <b>Chat on WhatsApp</b>
+                  <small>Your message is ready to send</small>
+                </span>
+              </a>
+              <a className="get-link" href={`tel:${PHONE.dial}`}>
+                <Phone size={20} aria-hidden="true" />
+                <span>
+                  <b>{PHONE.shown}</b>
+                  <small>Call us</small>
+                </span>
+              </a>
+              <a className="get-link" href={emailLink(product)}>
+                <Mail size={20} aria-hidden="true" />
+                <span>
+                  <b>{EMAIL}</b>
+                  <small>Write to us</small>
+                </span>
+              </a>
             </div>
-            <p className="get-note">You need a code from AARTHA to activate. Your computer may ask you to confirm before it opens the installer.</p>
+            <p className="get-note">
+              Already use AARTHA Cloud? <a href={CLOUD_URL}>Sign in</a>
+            </p>
           </motion.div>
         </motion.div>
       )}

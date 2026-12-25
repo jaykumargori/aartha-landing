@@ -1,0 +1,28 @@
+.wa-float {
+  position: fixed;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  box-shadow: 0 12px 28px -8px rgba(4, 40, 22, 0.55);
+  transition: transform var(--t-hover) var(--ease-out-expo), opacity var(--t-micro), visibility var(--t-micro);
+}
+.wa-float:hover {
+  transform: scale(1.06);
+}
+.wa-float.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (max-width: 900px) {
+  .wa-float.in-journey {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

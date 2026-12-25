@@ -16,7 +16,7 @@ const NAV_ITEMS = [
   { id: 'workspace', label: 'Features' },
   { id: 'transaction', label: 'How it works' },
   { id: 'editions', label: 'Editions' },
-  { id: 'download', label: 'Download' },
+  { id: 'contact', label: 'Contact' },
 ];
 
 export const Navigation: React.FC<NavigationProps> = ({ activeSection, theme, onGetClick }) => {
@@ -82,7 +82,7 @@ export const Navigation: React.FC<NavigationProps> = ({ activeSection, theme, on
               className="nav-cta"
               onClick={onGetClick}
             >
-              <span>Get AARTHA</span>
+              <span>Contact us</span>
               <ArrowUpRight size={15} strokeWidth={2.2} />
             </button>
 
@@ -123,7 +123,7 @@ export const Navigation: React.FC<NavigationProps> = ({ activeSection, theme, on
                 onGetClick();
               }}
             >
-              <span>Get AARTHA</span>
+              <span>Contact us</span>
               <ArrowUpRight size={17} />
             </button>
           </div>

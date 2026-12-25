@@ -140,8 +140,28 @@
   background: var(--soft-blue);
 }
 .get-link svg {
-  margin-left: auto;
+  flex: none;
   color: var(--primary-blue);
+}
+.get-link b {
+  overflow-wrap: anywhere;
+}
+.get-link.is-whatsapp {
+  border-color: #25d366;
+  background: #25d366;
+  color: #06281a;
+}
+.get-link.is-whatsapp:hover {
+  border-color: #1fbd5a;
+  background: #1fbd5a;
+}
+.get-link.is-whatsapp svg,
+.get-link.is-whatsapp small {
+  color: #06281a;
+}
+.get-note a {
+  color: var(--primary-blue);
+  font-weight: 600;
 }
 .get-link b {
   display: block;

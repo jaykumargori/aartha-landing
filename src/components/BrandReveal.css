@@ -75,7 +75,7 @@
   margin-top: 0.6rem;
 }
 
-.br-btn-primary {
+.br-btn-whatsapp {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
@@ -85,20 +85,22 @@
   border-radius: 999px;
   font-size: 0.95rem;
   font-weight: 600;
-  background: var(--primary-blue);
-  color: var(--white);
-  box-shadow: 0 14px 36px -10px rgba(40, 116, 200, 0.7);
+  justify-content: center;
+  background: #25d366;
+  color: #06281a;
   transition: background-color var(--t-hover) var(--ease-out-expo);
 }
 
-.br-btn-primary:hover {
-  background: var(--electric-blue);
+.br-btn-whatsapp:hover {
+  background: #1fbd5a;
 }
 
 .br-btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.55rem;
+  background: rgba(13, 25, 45, 0.7);
   padding: 0.9rem 1.55rem;
   border-radius: 999px;
   font-size: 0.95rem;
@@ -163,7 +165,7 @@
     width: 100%;
     flex-direction: column;
   }
-  .br-btn-primary,
+  .br-btn-whatsapp,
   .br-btn-secondary {
     width: 100%;
     justify-content: center;

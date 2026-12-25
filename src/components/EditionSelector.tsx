@@ -79,7 +79,7 @@ export const EditionSelector: React.FC<{ onGet: (product: ProductId) => void }> 
                 ))}
               </ul>
               <button type="button" className="ed-get" onClick={() => onGet(active.id)}>
-                <span>Get {active.name}</span>
+                <span>Ask about {active.name}</span>
                 <ArrowRight size={16} strokeWidth={2.2} />
               </button>
             </div>

@@ -1,13 +1,14 @@
 import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Journey } from './components/Journey';
+import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { Navigation, type NavTheme } from './components/Navigation';
 import type { ProductId } from './data/products';
 
 const loadRest = () => import('./components/RestOfPage');
 const RestOfPage = lazy(loadRest);
-const GetModal = lazy(() => import('./components/GetModal').then((module) => ({ default: module.GetModal })));
+const ContactModal = lazy(() => import('./components/ContactModal').then((module) => ({ default: module.ContactModal })));
 
-const SECTIONS = ['hero', 'products', 'workspace', 'transaction', 'insights', 'editions', 'download'];
+const SECTIONS = ['hero', 'products', 'workspace', 'transaction', 'insights', 'editions', 'contact'];
 const LIGHT_SECTIONS = new Set(['workspace', 'transaction', 'editions']);
 
 export const App: React.FC = () => {
@@ -77,9 +78,10 @@ export const App: React.FC = () => {
           {showRest ? <RestOfPage product={product} onProduct={setProduct} onGet={openGet} playTrigger={playTrigger} onReady={onReady} /> : <div className="rest-loading" />}
         </Suspense>
       </main>
+      <FloatingWhatsApp product={product} journey={activeSection === 'hero' || activeSection === 'products'} hidden={activeSection === 'contact' || getting !== null} />
       {opened && (
         <Suspense fallback={null}>
-          <GetModal product={getting} onProduct={setGetting} onClose={() => setGetting(null)} />
+          <ContactModal product={getting} onProduct={setGetting} onClose={() => setGetting(null)} />
         </Suspense>
       )}
     </>

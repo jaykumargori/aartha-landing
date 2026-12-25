@@ -113,7 +113,7 @@ export const Journey: React.FC<JourneyProps> = ({ onExplore, onGet, onWatch }) =
           <ArrowRight size={16} strokeWidth={2.2} />
         </button>
         <button type="button" className="jn-secondary" onClick={() => onGet(item.id)}>
-          Get it
+          Ask about {item.short}
         </button>
       </div>
     </>

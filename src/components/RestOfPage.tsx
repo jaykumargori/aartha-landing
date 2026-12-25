@@ -25,7 +25,7 @@ const RestOfPage: React.FC<RestOfPageProps> = ({ product, onProduct, onGet, play
       <TransactionStory playTrigger={playTrigger} />
       <FinancialClarity />
       <EditionSelector onGet={onGet} />
-      <BrandReveal onGetClick={() => onGet()} />
+      <BrandReveal />
     </MotionConfig>
   );
 };

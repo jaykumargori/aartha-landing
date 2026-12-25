@@ -41,29 +41,5 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
-/* Public release pages. "latest/download" always serves the newest version. */
-const release = (repo: string, file: string) => `https://github.com/jaykumargori/${repo}/releases/latest/download/${file}`;
-
+/* For customers who already use AARTHA Cloud. */
 export const CLOUD_URL = '/app/';
-
-export interface Download {
-  label: string;
-  detail: string;
-  href: string;
-}
-
-export const DOWNLOADS: Record<ProductId, Download[]> = {
-  suite: [
-    { label: 'Windows', detail: '64-bit PC', href: release('aartha-releases', 'AARTHA-Windows-x64.exe') },
-    { label: 'Mac', detail: 'Apple chip (M series)', href: release('aartha-releases', 'AARTHA-macOS-arm64.dmg') },
-    { label: 'Mac', detail: 'Intel chip', href: release('aartha-releases', 'AARTHA-macOS-x64.dmg') },
-  ],
-  mill: [
-    { label: 'Windows', detail: '64-bit PC', href: release('aartha-mill-releases', 'AARTHA-Mill-Windows-x64.exe') },
-    { label: 'Mac', detail: 'Apple chip (M series)', href: release('aartha-mill-releases', 'AARTHA-Mill-macOS-arm64.dmg') },
-  ],
-  realty: [
-    { label: 'Windows', detail: '64-bit PC', href: release('aartha-realty-releases', 'AARTHA-Realty-Windows-x64.exe') },
-    { label: 'Mac', detail: 'Apple chip (M series)', href: release('aartha-realty-releases', 'AARTHA-Realty-macOS-arm64.dmg') },
-  ],
-};
