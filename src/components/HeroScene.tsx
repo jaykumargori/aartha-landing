@@ -56,7 +56,7 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onWatchMotion }) => {
   const bottomRightX = useTransform(smoothProgress, [0, 0.55], [0, -90]);
   const floatOpacity = useTransform(smoothProgress, [0.18, 0.56], [1, 0]);
 
-  // Seamless dark-to-light exit veil
+  // Fades into the dark product journey that follows
   const lightRevealOpacity = useTransform(smoothProgress, [0.58, 0.96], [0, 1]);
 
   const handlePointerMove = (e: React.MouseEvent<HTMLElement>) => {
@@ -119,10 +119,10 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onWatchMotion }) => {
               in perfect sync.
             </h1>
             <p className="lead hero-subtitle">
-              From your first invoice to your next big decision. One connected workspace for your entire business.
+              From your first invoice to your next big decision. One connected workspace for shops, mills and real estate.
             </p>
             <div className="hero-cta-row">
-              <MagneticButton id="hero-explore-btn" href="#workspace" className="hero-btn-primary">
+              <MagneticButton id="hero-explore-btn" href="#products" className="hero-btn-primary">
                 <span>Explore AARTHA</span>
                 <ArrowRight size={16} strokeWidth={2.2} />
               </MagneticButton>
@@ -391,7 +391,7 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onWatchMotion }) => {
         </div>
       </div>
 
-      {/* Seamless Dark → Light Architectural Transition */}
+      {/* Seamless fade into the product journey */}
       <motion.div
         className="hero-light-exit"
         style={{ opacity: lightRevealOpacity }}

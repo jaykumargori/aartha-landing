@@ -3,16 +3,16 @@ import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { MagneticButton } from './MagneticButton';
 import brandRevealWebp from '../assets/brand-reveal.webp';
+import { CLOUD_URL } from '../data/products';
 import aarthaLogoDarkSvg from '../assets/aartha-logo-dark.svg';
 import aarthaMarkSvg from '../assets/aartha-mark.svg';
 import './BrandReveal.css';
 
 interface BrandRevealProps {
   onGetClick: () => void;
-  onFooterLink: (topic: string) => void;
 }
 
-export const BrandReveal: React.FC<BrandRevealProps> = ({ onGetClick, onFooterLink }) => {
+export const BrandReveal: React.FC<BrandRevealProps> = ({ onGetClick }) => {
   return (
     <section id="download" className="br-section" aria-labelledby="br-heading">
       <div className="br-bg-wrap" aria-hidden="true">
@@ -74,17 +74,14 @@ export const BrandReveal: React.FC<BrandRevealProps> = ({ onGetClick, onFooterLi
         <div className="container br-footer-inner">
           <div className="br-footer-brand">
             <img src={aarthaMarkSvg} alt="" width={22} height={22} />
-            <span>© 2026 AARTHA Business Suite</span>
+            <span>© 2026 AARTHA</span>
           </div>
 
           <div className="br-footer-links">
-            <a href="#transaction">Product</a>
+            <a href="#products">Products</a>
             <a href="#editions">Editions</a>
             <button type="button" onClick={onGetClick}>Download</button>
-            <button type="button" onClick={() => onFooterLink('Documentation')}>Documentation</button>
-            <button type="button" onClick={() => onFooterLink('Support')}>Support</button>
-            <button type="button" onClick={() => onFooterLink('Privacy Policy')}>Privacy Policy</button>
-            <button type="button" onClick={() => onFooterLink('Terms & Conditions')}>Terms</button>
+            <a href={CLOUD_URL}>Cloud sign-in</a>
           </div>
         </div>
       </footer>

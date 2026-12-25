@@ -8,8 +8,16 @@ import {
   Users,
   BarChart3,
   Sparkles,
+  Wheat,
+  FlaskConical,
+  Factory,
+  Truck,
+  Target,
+  Building2,
+  HardHat,
 } from 'lucide-react';
-import { EXPLORER_MODULES } from '../data/businessData';
+import { PRODUCT_MODULES } from '../data/businessData';
+import { PRODUCTS, type ProductId } from '../data/products';
 import aarthaMarkSvg from '../assets/aartha-mark.svg';
 import './ProductExplorer.css';
 
@@ -20,6 +28,13 @@ const MODULE_ICONS: Record<string, React.ReactNode> = {
   'sales-purchases': <ShoppingBag size={15} />,
   parties: <Users size={15} />,
   reports: <BarChart3 size={15} />,
+  grain: <Wheat size={15} />,
+  lab: <FlaskConical size={15} />,
+  factory: <Factory size={15} />,
+  truck: <Truck size={15} />,
+  leads: <Target size={15} />,
+  units: <Building2 size={15} />,
+  site: <HardHat size={15} />,
 };
 
 const buildSmoothPath = (pts: number[], w: number, h: number): string => {
@@ -38,17 +53,26 @@ const buildSmoothPath = (pts: number[], w: number, h: number): string => {
     .join(' ');
 };
 
-export const ProductExplorer: React.FC = () => {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const active = EXPLORER_MODULES[activeIndex];
+interface ProductExplorerProps {
+  product: ProductId;
+  onProduct: (product: ProductId) => void;
+}
+
+export const ProductExplorer: React.FC<ProductExplorerProps> = ({ product, onProduct }) => {
+  const [chosen, setChosen] = useState({ product, index: 0 });
+  const modules = PRODUCT_MODULES[product];
+  // Each product opens at its first module.
+  const activeIndex = chosen.product === product ? chosen.index : 0;
+  const active = modules[activeIndex];
+  const setActiveIndex = (index: number) => setChosen({ product, index });
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
       e.preventDefault();
-      setActiveIndex((prev) => (prev + 1) % EXPLORER_MODULES.length);
+      setActiveIndex((activeIndex + 1) % modules.length);
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
       e.preventDefault();
-      setActiveIndex((prev) => (prev - 1 + EXPLORER_MODULES.length) % EXPLORER_MODULES.length);
+      setActiveIndex((activeIndex - 1 + modules.length) % modules.length);
     }
   };
 
@@ -69,13 +93,30 @@ export const ProductExplorer: React.FC = () => {
             Your entire business.
           </h2>
           <p className="lead exp-subtitle">
-            Everything you need, exactly where you need it.
+            Pick your business and look around.
           </p>
+          <div className="ed-switch exp-products" role="tablist" aria-label="AARTHA products">
+            {PRODUCTS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={item.id === product}
+                className={`ed-tab ${item.id === product ? 'is-active' : ''}`}
+                onClick={() => onProduct(item.id)}
+              >
+                {item.id === product && (
+                  <motion.span layoutId="exp-product-pill" className="ed-tab-pill" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />
+                )}
+                <span className="ed-tab-text">{item.short}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Mobile Horizontal Tabs */}
         <div className="exp-mobile-tabs" role="tablist" aria-label="Business modules">
-          {EXPLORER_MODULES.map((mod, idx) => (
+          {modules.map((mod, idx) => (
             <button
               key={mod.id}
               type="button"
@@ -98,7 +139,7 @@ export const ProductExplorer: React.FC = () => {
             aria-orientation="vertical"
             onKeyDown={handleKeyDown}
           >
-            {EXPLORER_MODULES.map((mod, idx) => {
+            {modules.map((mod, idx) => {
               const isActive = idx === activeIndex;
               return (
                 <button
@@ -136,7 +177,7 @@ export const ProductExplorer: React.FC = () => {
                   <img src={aarthaMarkSvg} alt="" width={24} height={24} />
                 </div>
                 <div className="exp-rail-icons">
-                  {EXPLORER_MODULES.map((mod, idx) => (
+                  {modules.map((mod, idx) => (
                     <button
                       key={mod.id}
                       type="button"
@@ -145,7 +186,7 @@ export const ProductExplorer: React.FC = () => {
                       onClick={() => setActiveIndex(idx)}
                       aria-label={mod.title}
                     >
-                      {MODULE_ICONS[mod.id]}
+                      {MODULE_ICONS[mod.icon ?? mod.id]}
                     </button>
                   ))}
                 </div>
@@ -167,7 +208,7 @@ export const ProductExplorer: React.FC = () => {
                         <div className="exp-mod-eyebrow tabular">MODULE {active.index}</div>
                         <h3 className="exp-mod-title">{active.title}</h3>
                       </div>
-                      <span className="exp-mod-badge">Live Workspace</span>
+                      <span className="exp-mod-badge">Sample data</span>
                     </div>
 
                     {/* KPI Strip */}

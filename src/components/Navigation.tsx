@@ -13,7 +13,8 @@ interface NavigationProps {
 }
 
 const NAV_ITEMS = [
-  { id: 'transaction', label: 'Product' },
+  { id: 'products', label: 'Products' },
+  { id: 'transaction', label: 'How it works' },
   { id: 'workspace', label: 'Features' },
   { id: 'editions', label: 'Editions' },
   { id: 'download', label: 'Download' },

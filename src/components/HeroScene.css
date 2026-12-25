@@ -513,14 +513,14 @@
   color: rgba(185, 218, 255, 0.62);
 }
 
-/* Exit veil into Cloud White */
+/* Exit veil into the product journey */
 .hero-light-exit {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   height: 36vh;
-  background: linear-gradient(180deg, rgba(246, 248, 251, 0) 0%, #F6F8FB 100%);
+  background: var(--abyss-navy);
   pointer-events: none;
   z-index: 3;
 }

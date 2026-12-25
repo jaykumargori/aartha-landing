@@ -397,3 +397,26 @@
     grid-template-columns: 1fr;
   }
 }
+
+.exp-products {
+  margin-top: 1.6rem;
+}
+
+.exp-mobile-tab {
+  min-height: 40px;
+}
+
+.exp-app-frame > *,
+.exp-stage {
+  min-width: 0;
+}
+@media (max-width: 980px) {
+  .exp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .exp-app-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

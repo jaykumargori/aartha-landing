@@ -7,7 +7,9 @@ import { ProductExplorer } from './components/ProductExplorer';
 import { FinancialClarity } from './components/FinancialClarity';
 import { EditionSelector } from './components/EditionSelector';
 import { BrandReveal } from './components/BrandReveal';
-import { InfoModal } from './components/InfoModal';
+import { GetModal } from './components/GetModal';
+import { ProductJourney } from './components/ProductJourney';
+import type { ProductId } from './data/products';
 
 const LIGHT_SECTIONS = new Set(['transaction', 'workspace', 'editions']);
 
@@ -15,14 +17,11 @@ export const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('hero');
   const [navTheme, setNavTheme] = useState<NavTheme>('dark');
   const [playTrigger, setPlayTrigger] = useState(0);
-  const [modal, setModal] = useState<{ open: boolean; title: string; body: string }>({
-    open: false,
-    title: '',
-    body: '',
-  });
+  const [product, setProduct] = useState<ProductId>('suite');
+  const [getting, setGetting] = useState<ProductId | null>(null);
 
   useEffect(() => {
-    const ids = ['hero', 'transaction', 'workspace', 'insights', 'editions', 'download'];
+    const ids = ['hero', 'products', 'transaction', 'workspace', 'insights', 'editions', 'download'];
     const sections = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -55,20 +54,10 @@ export const App: React.FC = () => {
     }, 550);
   };
 
-  const openGetModal = () => {
-    setModal({
-      open: true,
-      title: 'Get AARTHA Business Suite',
-      body: 'This standalone landing experience showcases AARTHA using local sample data. Connect your official installer download link or distribution URL here before publishing live.',
-    });
-  };
-
-  const openFooterModal = (topic: string) => {
-    setModal({
-      open: true,
-      title: topic,
-      body: `Connect your verified ${topic.toLowerCase()} URL before publishing this landing page to production.`,
-    });
+  const openGet = (id: ProductId = 'suite') => setGetting(id);
+  const explore = (id: ProductId) => {
+    setProduct(id);
+    document.getElementById('workspace')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
@@ -80,24 +69,20 @@ export const App: React.FC = () => {
       <Navigation
         activeSection={activeSection}
         theme={navTheme}
-        onGetClick={openGetModal}
+        onGetClick={() => openGet()}
       />
 
       <main id="main-content">
         <HeroScene onWatchMotion={handleWatchMotion} />
+        <ProductJourney onExplore={explore} onGet={openGet} />
         <TransactionStory playTrigger={playTrigger} />
-        <ProductExplorer />
+        <ProductExplorer product={product} onProduct={setProduct} />
         <FinancialClarity />
-        <EditionSelector />
-        <BrandReveal onGetClick={openGetModal} onFooterLink={openFooterModal} />
+        <EditionSelector onGet={openGet} />
+        <BrandReveal onGetClick={() => openGet()} />
       </main>
 
-      <InfoModal
-        open={modal.open}
-        title={modal.title}
-        body={modal.body}
-        onClose={() => setModal((m) => ({ ...m, open: false }))}
-      />
+      <GetModal product={getting} onProduct={setGetting} onClose={() => setGetting(null)} />
     </MotionConfig>
   );
 };
