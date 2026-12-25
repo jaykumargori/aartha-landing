@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Cloud, Download, X } from 'lucide-react';
 import { CLOUD_URL, DOWNLOADS, PRODUCTS, type ProductId } from '../data/products';
+import './EditionSelector.css';
 import './GetModal.css';
 
 interface GetModalProps {

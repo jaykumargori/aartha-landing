@@ -3,7 +3,10 @@ export function openGraphics(canvas: HTMLCanvasElement): WebGL2RenderingContext 
   return canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
 }
 
-export function buildProgram(gl: WebGL2RenderingContext, vertexSource: string, fragmentSource: string): WebGLProgram | null {
+/* Prepares the drawing program without holding up the page: where the browser
+   can do it in the background, this waits for it instead of blocking. */
+export async function buildProgram(gl: WebGL2RenderingContext, vertexSource: string, fragmentSource: string): Promise<WebGLProgram | null> {
+  const background = gl.getExtension('KHR_parallel_shader_compile');
   const program = gl.createProgram();
   if (!program) return null;
   for (const [type, source] of [[gl.VERTEX_SHADER, vertexSource], [gl.FRAGMENT_SHADER, fragmentSource]] as const) {
@@ -11,14 +14,14 @@ export function buildProgram(gl: WebGL2RenderingContext, vertexSource: string, f
     if (!shader) return null;
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      console.warn(gl.getShaderInfoLog(shader));
-      return null;
-    }
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
+  if (background)
+    for (let i = 0; i < 300 && !gl.isContextLost() && !gl.getProgramParameter(program, background.COMPLETION_STATUS_KHR); i++) await new Promise((resolve) => setTimeout(resolve, 16));
+  if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program;
+  console.warn(gl.getProgramInfoLog(program));
+  return null;
 }
 
 /* One unit cube with shared corners: position (location 0) and side (location 1).
@@ -68,14 +71,13 @@ export interface Scene {
 
 /* Runs a scene inside an element: sizes it, stops it off screen, and lowers
    sharpness, then the number of copies, on slow devices. Returns a clean-up function. */
-export function mountScene(host: HTMLElement, make: (gl: WebGL2RenderingContext, small: boolean) => Scene | null, still: boolean): () => void {
+export async function mountScene(host: HTMLElement, make: (gl: WebGL2RenderingContext) => Promise<Scene | null>, small: boolean, still: boolean): Promise<() => void> {
   // A new canvas every time, so an earlier one that was closed is never reused.
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   host.appendChild(canvas);
-  const small = window.matchMedia('(max-width: 900px)').matches;
   const gl = openGraphics(canvas);
-  const scene = gl && make(gl, small);
+  const scene = gl && (await make(gl));
   if (!gl || !scene) {
     canvas.remove();
     host.classList.add('is-flat');

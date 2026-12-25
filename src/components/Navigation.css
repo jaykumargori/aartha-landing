@@ -178,6 +178,7 @@
 }
 
 .nav-drawer {
+  animation: nav-drawer-in 260ms var(--ease-out-expo);
   position: fixed;
   inset: 0;
   z-index: 99;
@@ -238,5 +239,12 @@
   }
   .nav-cta {
     display: none;
+  }
+}
+
+@keyframes nav-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
   }
 }

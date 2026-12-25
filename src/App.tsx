@@ -1,89 +1,88 @@
-import React, { useEffect, useState } from 'react';
-import { MotionConfig } from 'framer-motion';
-import { Navigation, NavTheme } from './components/Navigation';
-import { HeroScene } from './components/HeroScene';
-import { TransactionStory } from './components/TransactionStory';
-import { ProductExplorer } from './components/ProductExplorer';
-import { FinancialClarity } from './components/FinancialClarity';
-import { EditionSelector } from './components/EditionSelector';
-import { BrandReveal } from './components/BrandReveal';
-import { GetModal } from './components/GetModal';
-import { ProductJourney } from './components/ProductJourney';
+import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { Journey } from './components/Journey';
+import { Navigation, type NavTheme } from './components/Navigation';
 import type { ProductId } from './data/products';
 
-const LIGHT_SECTIONS = new Set(['transaction', 'workspace', 'editions']);
+const loadRest = () => import('./components/RestOfPage');
+const RestOfPage = lazy(loadRest);
+const GetModal = lazy(() => import('./components/GetModal').then((module) => ({ default: module.GetModal })));
+
+const SECTIONS = ['hero', 'products', 'workspace', 'transaction', 'insights', 'editions', 'download'];
+const LIGHT_SECTIONS = new Set(['workspace', 'transaction', 'editions']);
 
 export const App: React.FC = () => {
-  const [activeSection, setActiveSection] = useState<string>('hero');
+  const [activeSection, setActiveSection] = useState('hero');
   const [navTheme, setNavTheme] = useState<NavTheme>('dark');
   const [playTrigger, setPlayTrigger] = useState(0);
   const [product, setProduct] = useState<ProductId>('suite');
   const [getting, setGetting] = useState<ProductId | null>(null);
+  const [opened, setOpened] = useState(false);
+  const [showRest, setShowRest] = useState(false);
+  const [ready, setReady] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
 
+  // The rest of the page is fetched once the first view has been painted.
   useEffect(() => {
-    const ids = ['hero', 'products', 'transaction', 'workspace', 'insights', 'editions', 'download'];
-    const sections = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length > 0) {
-          const id = visible[0].target.id;
-          setActiveSection(id);
-          setNavTheme(LIGHT_SECTIONS.has(id) ? 'light' : 'dark');
-        }
-      },
-      { rootMargin: '-28% 0px -56% 0px', threshold: [0, 0.25, 0.5, 0.75] }
-    );
-
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
+    const start = window.setTimeout(() => setShowRest(true), 350);
+    return () => window.clearTimeout(start);
   }, []);
 
-  const handleWatchMotion = () => {
-    const el = document.getElementById('transaction');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const seen = entries.filter((entry) => entry.isIntersecting);
+        if (!seen.length) return;
+        const { id } = seen[seen.length - 1].target;
+        setActiveSection(id);
+        setNavTheme(LIGHT_SECTIONS.has(id) ? 'light' : 'dark');
+      },
+      { rootMargin: '-28% 0px -71% 0px' },
+    );
+    for (const id of SECTIONS) {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
     }
-    window.setTimeout(() => {
-      setPlayTrigger((n) => n + 1);
-    }, 550);
-  };
+    return () => observer.disconnect();
+  }, [ready]);
 
-  const openGet = (id: ProductId = 'suite') => setGetting(id);
+  const scrollTo = async (id: string) => {
+    setShowRest(true);
+    await loadRest();
+    // One moment for the section to appear if it was still loading.
+    for (let i = 0; i < 20 && !document.getElementById(id); i++) await new Promise((resolve) => setTimeout(resolve, 30));
+    document.getElementById(id)?.scrollIntoView({ block: 'start' });
+  };
+  const openGet = useCallback((id: ProductId = 'suite') => {
+    setOpened(true);
+    setGetting(id);
+  }, []);
   const explore = (id: ProductId) => {
     setProduct(id);
-    document.getElementById('workspace')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    void scrollTo('workspace');
+  };
+  const watch = async () => {
+    await scrollTo('transaction');
+    window.setTimeout(() => setPlayTrigger((n) => n + 1), 700);
   };
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
-
-      <Navigation
-        activeSection={activeSection}
-        theme={navTheme}
-        onGetClick={() => openGet()}
-      />
-
+      <Navigation activeSection={activeSection} theme={navTheme} onGetClick={() => openGet()} />
       <main id="main-content">
-        <HeroScene onWatchMotion={handleWatchMotion} />
-        <ProductJourney onExplore={explore} onGet={openGet} />
-        <TransactionStory playTrigger={playTrigger} />
-        <ProductExplorer product={product} onProduct={setProduct} />
-        <FinancialClarity />
-        <EditionSelector onGet={openGet} />
-        <BrandReveal onGetClick={() => openGet()} />
+        <Journey onExplore={explore} onGet={openGet} onWatch={watch} />
+        <Suspense fallback={<div className="rest-loading" />}>
+          {showRest ? <RestOfPage product={product} onProduct={setProduct} onGet={openGet} playTrigger={playTrigger} onReady={onReady} /> : <div className="rest-loading" />}
+        </Suspense>
       </main>
-
-      <GetModal product={getting} onProduct={setGetting} onClose={() => setGetting(null)} />
-    </MotionConfig>
+      {opened && (
+        <Suspense fallback={null}>
+          <GetModal product={getting} onProduct={setGetting} onClose={() => setGetting(null)} />
+        </Suspense>
+      )}
+    </>
   );
 };
 

@@ -41,50 +41,31 @@ const onBox = (r: Random, x: number, y: number, z: number, w: number, h: number,
 
 const snap = (value: number, step: number) => Math.round(value / step) * step;
 
-const scatter = (r: Random): Point => {
-  const angle = r() * Math.PI * 2;
-  const radius = 0.7 + Math.pow(r(), 0.6) * 2.6;
-  return {
-    at: [Math.cos(angle) * radius, (r() - 0.5) * 2.8, Math.sin(angle) * radius * 0.7],
-    color: r() < 0.2 ? TEAL : mix(BLUE, ARCTIC, r()),
-  };
-};
-
-/* Business Suite: an invoice beside rising sales. */
-const ledger = (r: Random): Point => {
+/* Business overview: the cubes become the edge of a screen. The real dashboard
+   is placed inside it, so FRAME is also used by the page layout. */
+export const FRAME = { width: 3.2, height: 2.06 };
+const overview = (r: Random): Point => {
+  const { width: w, height: h } = FRAME;
   const part = r();
-  if (part < 0.5) {
-    const w = 1.05,
-      h = 1.7,
-      left = -1.25,
-      bottom = -0.85;
-    const z = (r() - 0.5) * 0.05;
-    const kind = r();
-    if (kind < 0.34) {
-      const edge = r() * (w + h) * 2;
-      const at: Vec = edge < w ? [left + edge, bottom, z] : edge < 2 * w ? [left + edge - w, bottom + h, z] : edge < 2 * w + h ? [left, bottom + edge - 2 * w, z] : [left + w, bottom + edge - 2 * w - h, z];
-      return { at, color: ELECTRIC };
-    }
-    if (kind < 0.5) return { at: [left + 0.12 + r() * 0.42, bottom + h - 0.14 - r() * 0.15, z], color: BLUE };
-    if (kind < 0.62) return { at: [left + w - 0.4 + r() * 0.28, bottom + 0.12 + r() * 0.13, z], color: TEAL };
-    const row = Math.floor(r() * 6);
-    const amount = r() < 0.35;
-    return {
-      at: [amount ? left + w - 0.32 + r() * 0.2 : left + 0.12 + r() * (0.36 + ((row * 37) % 20) / 100), bottom + 0.4 + row * 0.155 + (r() - 0.5) * 0.035, z],
-      color: amount ? ARCTIC : mix(BLUE, ARCTIC, 0.55),
-    };
+  const depth = (r() - 0.5) * 0.16;
+  if (part < 0.6) {
+    const run = r() * (w + h) * 2;
+    const [x, y] = run < w ? [run - w / 2, h / 2] : run < w + h ? [w / 2, h / 2 - (run - w)] : run < 2 * w + h ? [w / 2 - (run - w - h), -h / 2] : [-w / 2, -h / 2 + (run - 2 * w - h)];
+    const loose = Math.pow(r(), 2.2) * 0.09;
+    return { at: [x * (1 + loose / w) + (r() - 0.5) * 0.05, y * (1 + loose / h) + (r() - 0.5) * 0.05, depth], color: mix(ELECTRIC, TEAL, Math.max(0, Math.min(1, x / w + y / h + 0.3))) };
   }
-  if (part < 0.92) {
-    const bar = Math.floor(r() * 5);
-    const height = [0.5, 0.78, 0.68, 1.06, 1.42][bar];
-    const at = onBox(r, 0.18 + bar * 0.27, -0.85, 0, 0.18, height, 0.18);
-    return { at, color: mix(BLUE, bar === 4 ? TEAL : ELECTRIC, (at[1] + 0.85) / height) };
+  if (part < 0.76) {
+    // A few cubes still arriving, above and to the right, clear of the text.
+    const angle = -0.55 + r() * 2.9;
+    const far = 1.06 + r() * 0.2;
+    return { at: [Math.cos(angle) * w * 0.56 * far, Math.sin(angle) * h * 0.62 * far, -0.2 - r() * 0.5], color: mix(BLUE, ARCTIC, r()) };
   }
-  const t = r() * 4;
-  const heights = [0.5, 0.78, 0.68, 1.06, 1.42];
-  const i = Math.min(3, Math.floor(t));
-  const y = heights[i] + (heights[i + 1] - heights[i]) * (t - i);
-  return { at: [0.18 + t * 0.27, -0.85 + y + 0.18, 0.02], color: TEAL };
+  // Inside, seen only while the screen is forming: menu, cards and a chart.
+  const x = r();
+  if (part < 0.82) return { at: [-w / 2 + 0.12 + x * 0.24, (r() - 0.5) * (h - 0.2), -0.1], color: BLUE };
+  if (part < 0.9) return { at: [-0.98 + Math.floor(x * 3) * 0.86 + r() * 0.72, h / 2 - 0.34 - r() * 0.3, -0.1], color: ARCTIC };
+  const bar = Math.floor(x * 9);
+  return { at: [-0.9 + bar * 0.27 + r() * 0.16, -h / 2 + 0.16 + r() * (0.25 + bar * 0.09), -0.1], color: mix(BLUE, TEAL, bar / 9) };
 };
 
 /* Mill: ears of wheat. */
@@ -178,8 +159,8 @@ const mark = (r: Random): Point => {
 };
 
 /* Copies are drawn smaller where a shape has fine detail. */
-export const SIZES = [1, 0.92, 0.62, 0.86, 1];
-export const SHAPES = [scatter, ledger, wheat, skyline, mark];
+export const SIZES = [1, 0.8, 0.66, 0.9];
+const SHAPES = [mark, overview, wheat, skyline];
 
 export function buildClouds(count: number): Cloud[] {
   return SHAPES.map((shape, index) => {
